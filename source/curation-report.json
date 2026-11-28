@@ -1,0 +1,458 @@
+{
+  "sourceSnapshot": "https://zenodo.org/records/15571083",
+  "addedFiles": [
+    {
+      "file": "A_Comme_Amour__Richard_Clayderman.mid",
+      "status": "imported",
+      "scoreId": "added_7771839ea9a74bfda364",
+      "instrument": "piano"
+    },
+    {
+      "file": "Abba_The_winner_takes_it_all.mid",
+      "status": "imported",
+      "scoreId": "added_ba3343edc426eb6c325a",
+      "instrument": "piano"
+    },
+    {
+      "file": "Africa__Toto.mid",
+      "status": "imported",
+      "scoreId": "added_71502331e312bd2361d2",
+      "instrument": "piano"
+    },
+    {
+      "file": "Amelie_Full.mid",
+      "status": "imported",
+      "scoreId": "added_a90ff95cfd47fc67b950",
+      "instrument": "piano"
+    },
+    {
+      "file": "Amy_Winehouse__Back_To_Black_Piano_Cover.mid",
+      "status": "imported",
+      "scoreId": "added_ac5859cf729dc605092a",
+      "instrument": "piano"
+    },
+    {
+      "file": "Bach_Cello_Suite_No__For_Violin.mid",
+      "status": "imported",
+      "scoreId": "added_66bb814a324dc7dce24c",
+      "instrument": "other"
+    },
+    {
+      "file": "Back_to_Black_abridged_version__Amy_Winehouse__Intermediate_Piano.mid",
+      "status": "imported",
+      "scoreId": "added_3bd3c4be9a0d63abcf26",
+      "instrument": "piano"
+    },
+    {
+      "file": "Ballade_Pour_Adeline__Richard_Clayderman.mid",
+      "status": "imported",
+      "scoreId": "added_50072494dc1341344518",
+      "instrument": "piano"
+    },
+    {
+      "file": "Beat_It.mid",
+      "status": "imported",
+      "scoreId": "added_1d6500f2c397d0f0f583",
+      "instrument": "piano"
+    },
+    {
+      "file": "Beethoven_Symphony_No__st_movement_Piano_solo.mid",
+      "status": "imported",
+      "scoreId": "added_e6f0a79803ed93ca6f28",
+      "instrument": "piano"
+    },
+    {
+      "file": "Believer__Imagine_Dragons.mid",
+      "status": "imported",
+      "scoreId": "added_5245b18b142ae3aebec6",
+      "instrument": "piano"
+    },
+    {
+      "file": "Calvin_Harris_feat_RihannaThis_is_what_you_came_for.mid",
+      "status": "imported",
+      "scoreId": "added_96442a6c6f12b0a19023",
+      "instrument": "piano"
+    },
+    {
+      "file": "Canon_in_D_easy.mid",
+      "status": "imported",
+      "scoreId": "added_a2a0a4ee4d81da61281a",
+      "instrument": "piano"
+    },
+    {
+      "file": "Choosin_Texas__Ella_Langley.mid",
+      "status": "imported",
+      "scoreId": "added_b12ed27a414c563027d0",
+      "instrument": "piano"
+    },
+    {
+      "file": "Clocks__Coldplay.mid",
+      "status": "imported",
+      "scoreId": "added_af96d5e0af714790e1f6",
+      "instrument": "piano"
+    },
+    {
+      "file": "Comptine_dun_autre_t_laprsmidi__Yann_Tiersen.mid",
+      "status": "imported",
+      "scoreId": "added_c5ebde6921ea94c4094d",
+      "instrument": "piano"
+    },
+    {
+      "file": "Demons__Imagine_Dragons.mid",
+      "status": "imported",
+      "scoreId": "added_2d5f53bc3a9ceb705390",
+      "instrument": "piano"
+    },
+    {
+      "file": "Dream_A_Little_Dream_of_Me.mid",
+      "status": "imported",
+      "scoreId": "added_8595cc087337ad8a7f06",
+      "instrument": "piano"
+    },
+    {
+      "file": "Every_Breath_You_Take.mid",
+      "status": "imported",
+      "scoreId": "added_5eace2ac01a89d16035d",
+      "instrument": "piano"
+    },
+    {
+      "file": "Fade_into_you__Mazzy_Star.mid",
+      "status": "imported",
+      "scoreId": "added_b57d1fa829cb90802b8e",
+      "instrument": "piano"
+    },
+    {
+      "file": "Flowers__Miley_Cyrus.mid",
+      "status": "imported",
+      "scoreId": "added_3137ebd98331b8f78622",
+      "instrument": "piano"
+    },
+    {
+      "file": "Fur_Elise_Easy_Ver.mid",
+      "status": "imported",
+      "scoreId": "added_fac26a248fce26245b06",
+      "instrument": "piano"
+    },
+    {
+      "file": "Gnossienne_No_.mid",
+      "status": "imported",
+      "scoreId": "added_cbe3439ae422e3fac9c8",
+      "instrument": "piano"
+    },
+    {
+      "file": "Golden_Brown.mid",
+      "status": "imported",
+      "scoreId": "added_3d5587320d292665217f",
+      "instrument": "piano"
+    },
+    {
+      "file": "Im_Still_Standing__Elton_John.mid",
+      "status": "imported",
+      "scoreId": "added_5c29c844d21f977d0cc7",
+      "instrument": "piano"
+    },
+    {
+      "file": "Imagine_DragonsDemons.mid",
+      "status": "imported",
+      "scoreId": "added_286eeba8296924ebd291",
+      "instrument": "piano"
+    },
+    {
+      "file": "Iris__Goo_Goo_Dolls.mid",
+      "status": "imported",
+      "scoreId": "added_ee8b9970aea4ded6b8c7",
+      "instrument": "piano"
+    },
+    {
+      "file": "John_Lennon__Imagine.mid",
+      "status": "imported",
+      "scoreId": "added_4d7312ce127624d07507",
+      "instrument": "piano"
+    },
+    {
+      "file": "Kanye_West_Homecoming_Piano_Cover.mid",
+      "status": "imported",
+      "scoreId": "added_1e2b996b8c3ac8eea266",
+      "instrument": "piano"
+    },
+    {
+      "file": "LPLost_On_You_Piano.mid",
+      "status": "imported",
+      "scoreId": "added_6382089b69a74f320ae5",
+      "instrument": "piano"
+    },
+    {
+      "file": "LP__Lost_On_You.mid",
+      "status": "imported",
+      "scoreId": "added_48d0d10dfba0a3bb8e0d",
+      "instrument": "piano"
+    },
+    {
+      "file": "Let_Her_Go_Passenger.mid",
+      "status": "imported",
+      "scoreId": "added_56ba7466a8638b5fa334",
+      "instrument": "piano"
+    },
+    {
+      "file": "Lose_Yourself_by_Eminem.mid",
+      "status": "imported",
+      "scoreId": "added_521946f50fff050ec60c",
+      "instrument": "piano"
+    },
+    {
+      "file": "Love_Story_Richard_Clayderman.mid",
+      "status": "imported",
+      "scoreId": "added_89c3b7312e220fa21e3d",
+      "instrument": "piano"
+    },
+    {
+      "file": "Love_theme_from_Flashdance.mid",
+      "status": "imported",
+      "scoreId": "added_af6e92b177540924fcb9",
+      "instrument": "piano"
+    },
+    {
+      "file": "Lucid_Dream__aespa_.mid",
+      "status": "imported",
+      "scoreId": "added_291f5585b27630ea282d",
+      "instrument": "piano"
+    },
+    {
+      "file": "Mad_world_Piano.mid",
+      "status": "imported",
+      "scoreId": "added_71692bba8b8f497fbfbe",
+      "instrument": "piano"
+    },
+    {
+      "file": "Masked_Dedede_Kirby_Triple_Deluxe.mid",
+      "status": "imported",
+      "scoreId": "added_dc68f723b47da579c866",
+      "instrument": "piano"
+    },
+    {
+      "file": "Merry_Christmas_Mr_Lawrence.mid",
+      "status": "imported",
+      "scoreId": "added_194e4b41a4ca9199871d",
+      "instrument": "piano"
+    },
+    {
+      "file": "Moonlight_Sonata_I.mid",
+      "status": "imported",
+      "scoreId": "added_de076d8ab0a11222d929",
+      "instrument": "piano"
+    },
+    {
+      "file": "Never_Gonna_Give_You_Up.mid",
+      "status": "imported",
+      "scoreId": "added_d110ce57304432f95868",
+      "instrument": "piano"
+    },
+    {
+      "file": "Nothing_Else_Matters__Metallica.mid",
+      "status": "imported",
+      "scoreId": "added_486bad485b7121d81647",
+      "instrument": "piano"
+    },
+    {
+      "file": "Opus__No__Moonlight_Sonata_st_movement.mid",
+      "status": "imported",
+      "scoreId": "added_88075b3ed71d64b698b3",
+      "instrument": "piano"
+    },
+    {
+      "file": "Pachelbels_Canon_Canon_in_D.mid",
+      "status": "imported",
+      "scoreId": "added_5f12c34ecbf862e247af",
+      "instrument": "piano"
+    },
+    {
+      "file": "Piano_Man.mid",
+      "status": "imported",
+      "scoreId": "added_9e6d2ba0277ad53d1c72",
+      "instrument": "piano"
+    },
+    {
+      "file": "Piano_Man_Piano.mid",
+      "status": "imported",
+      "scoreId": "added_caac46ac858aa1e04820",
+      "instrument": "piano"
+    },
+    {
+      "file": "Places_Out_of_Africa__John_Barry.mid",
+      "status": "imported",
+      "scoreId": "added_0d37d876d62e67d30991",
+      "instrument": "piano"
+    },
+    {
+      "file": "Sign_Of_The_Times__Harry_Styles.mid",
+      "status": "imported",
+      "scoreId": "added_202de5dae7987b8e8310",
+      "instrument": "piano"
+    },
+    {
+      "file": "Someone_Like_You_easy_piano.mid",
+      "status": "imported",
+      "scoreId": "added_4e4402752d560ca65cd6",
+      "instrument": "piano"
+    },
+    {
+      "file": "Someone_You_Loved.mid",
+      "status": "imported",
+      "scoreId": "added_f74d8ebed09c6503e852",
+      "instrument": "piano"
+    },
+    {
+      "file": "Somewhere_Only_We_Know__Keane.mid",
+      "status": "imported",
+      "scoreId": "added_e91af8a4827ce2a8d1ad",
+      "instrument": "piano"
+    },
+    {
+      "file": "Super_Mario_Bros__Main_Theme.mid",
+      "status": "imported",
+      "scoreId": "added_5fde99f33b4ae07a8a70",
+      "instrument": "piano"
+    },
+    {
+      "file": "Sweet_Child_o_Mine.mid",
+      "status": "imported",
+      "scoreId": "added_31555c33e8a6b12e4652",
+      "instrument": "piano"
+    },
+    {
+      "file": "TANGO_POR_UNA_CABEZA.mid",
+      "status": "imported",
+      "scoreId": "added_fbeeeaa8616d90609a3c",
+      "instrument": "piano"
+    },
+    {
+      "file": "Take_Five__Dave_Brubeck.mid",
+      "status": "imported",
+      "scoreId": "added_c46c275002cb471f41e0",
+      "instrument": "piano"
+    },
+    {
+      "file": "Take_On_Me.mid",
+      "status": "imported",
+      "scoreId": "added_eb36fbb1255ca14dacd9",
+      "instrument": "piano"
+    },
+    {
+      "file": "Take_on_Me__aha.mid",
+      "status": "imported",
+      "scoreId": "added_fd859344c18551339b46",
+      "instrument": "piano"
+    },
+    {
+      "file": "The_Passenger.mid",
+      "status": "imported",
+      "scoreId": "added_488da92c54d202935941",
+      "instrument": "piano"
+    },
+    {
+      "file": "The_Scientist__Coldplay_Piano_Arrangement.mid",
+      "status": "imported",
+      "scoreId": "added_ad1cb83a0af6e7194b33",
+      "instrument": "piano"
+    },
+    {
+      "file": "The_winner_takes_it_all_by_ABBA__BreezePiano.mid",
+      "status": "imported",
+      "scoreId": "added_b2e9d678dc05d86c5385",
+      "instrument": "piano"
+    },
+    {
+      "file": "Theme_From_Schindlers_List__Piano_Solo.mid",
+      "status": "imported",
+      "scoreId": "added_55376a0a554e15709bdf",
+      "instrument": "piano"
+    },
+    {
+      "file": "Tiny_Dancer__Piano_Sheet.mid",
+      "status": "imported",
+      "scoreId": "added_76965bf376b3bc5dfe81",
+      "instrument": "piano"
+    },
+    {
+      "file": "Titanium.mid",
+      "status": "imported",
+      "scoreId": "added_fd6baa426c5d49d065b3",
+      "instrument": "piano"
+    },
+    {
+      "file": "Tubular_Bells_Part_.mid",
+      "status": "imported",
+      "scoreId": "added_42040275cd38d8efc50e",
+      "instrument": "piano"
+    },
+    {
+      "file": "Where_Is_My_Mind.mid",
+      "status": "imported",
+      "scoreId": "added_80c772d470554668657b",
+      "instrument": "piano"
+    },
+    {
+      "file": "Where_Is_My_Mind_solo_piano_by_Pixies__Maxence_Cyrin.mid",
+      "status": "imported",
+      "scoreId": "added_50dd9baeec6191f15ba3",
+      "instrument": "piano"
+    },
+    {
+      "file": "Woman_in_Love__Robin_Hugh_Gibb.mid",
+      "status": "imported",
+      "scoreId": "added_c5ac01883bbe32631e08",
+      "instrument": "piano"
+    },
+    {
+      "file": "Wuthering_Heights.mid",
+      "status": "imported",
+      "scoreId": "added_285449c625561f2207e3",
+      "instrument": "piano"
+    },
+    {
+      "file": "Yellow__Coldplay___Look_at_the_Stars.mid",
+      "status": "imported",
+      "scoreId": "added_395e8100ce6fe4e088c5",
+      "instrument": "piano"
+    },
+    {
+      "file": "Your_Song_Piano.mid",
+      "status": "imported",
+      "scoreId": "added_2128f2ce656bf5fad9e2",
+      "instrument": "piano"
+    },
+    {
+      "file": "fade-into-you-mazzy-star.mxl",
+      "status": "imported",
+      "scoreId": "added_mazzy_musicxml"
+    },
+    {
+      "file": "fade-into-you-mazzy-star (1).mxl",
+      "status": "identical duplicate",
+      "scoreId": "added_mazzy_musicxml"
+    },
+    {
+      "file": "flashdance _Love Theme_｜Georgio Moroder｜Piano Edition by Marcel Lichter Island Piano 256KBPS.mp3",
+      "status": "recording paired with piano score",
+      "scoreId": "added_af6e92b177540924fcb9"
+    },
+    {
+      "file": "Readme.md",
+      "status": "readme; no notes"
+    }
+  ],
+  "instruments": {
+    "other": 699,
+    "piano": 396,
+    "piano-part": 250
+  },
+  "originalArrangements": 1644,
+  "arrangements": 1716,
+  "pianoArrangements": 1016,
+  "pianoSongs": 786,
+  "addedArrangements": 71,
+  "addedSongs": 61,
+  "classicalArrangements": 300,
+  "otherInstrumentArrangements": 700,
+  "ranking": "Piano instrumentation first, then rating adjusted by vote count. Unrated scores remain eligible. Ratings come from the PDMX snapshot, not live MuseScore."
+}

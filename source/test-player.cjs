@@ -19,10 +19,10 @@ async function boot(db){
 }
 (async()=>{
  const db=new IDBFactory(),a=await boot(db);assert.equal(a.doc.getElementById('songName').textContent,'Choose a song');assert.equal(a.doc.getElementById('play').disabled,true);assert.equal(a.doc.getElementById('emptyPlayer').hidden,false);assert.ok(a.fills.includes('#000000'));assert.equal(a.doc.getElementById('colL').value,'#32edff');assert.equal(a.doc.getElementById('colR').value,'#f72bd2');
- assert.equal(a.doc.querySelectorAll('.song-card').length,30);const count=a.doc.getElementById('libraryCount').textContent;assert.ok(count.includes('1,644'),count);
+ assert.equal(a.doc.querySelectorAll('.artist-grid li').length,20);const count=a.doc.getElementById('libraryCount').textContent;assert.ok(count.includes('786'),count);
  const catalogue=JSON.parse(fs.readFileSync(base+'/catalogue.json'));const modern=catalogue.find(x=>x.artist==='Lana Del Rey'&&x.file);await a.window.ScrollPlayer.openShared(modern);assert.equal(a.doc.getElementById('songName').textContent,modern.title);assert.equal(a.doc.getElementById('emptyPlayer').hidden,true);assert.equal(a.doc.getElementById('play').disabled,false);assert.equal(a.window.ScrollPlayer.saved().length,1);
  a.doc.getElementById('play').click();await pause(120);assert.ok(a.window.ScrollPlayer.saved()[0].playedAt>0);
  const reopened=await boot(db);assert.equal(reopened.window.ScrollPlayer.saved().length,1);assert.equal(reopened.doc.getElementById('songName').textContent,'Choose a song');
  const other=await boot(new IDBFactory());assert.equal(other.window.ScrollPlayer.saved().length,0);
- console.log('PASS: empty start, black canvas, requested colours, 1,644-song pagination, real-score opening, saved notes, recent play, reopening and separate browser libraries.');
+ console.log('PASS: empty start, black canvas, requested colours, artist browsing and grouped songs, real-score opening, saved notes, recent play, reopening and separate browser libraries.');
 })().catch(e=>{console.error(e);process.exitCode=1;});

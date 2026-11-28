@@ -1,35 +1,63 @@
 (function(){
  'use strict';
- var $=function(id){return document.getElementById(id);},model=window.ScrollCatalogue,catalogue=[],tab='shared',page=0,pageSize=30,loading=true;
- function displayTitle(text){return text===text.toLocaleLowerCase()?text.replace(/\b[a-z]/g,function(c){return c.toUpperCase();}):text;}
- function selected(){return {query:$('librarySearch').value,artist:$('filterArtist').value,genre:$('filterGenre').value,era:$('filterEra').value,decade:$('filterDecade').value,sort:$('librarySort').value};}
+ var $=function(id){return document.getElementById(id);},model=window.ScrollCatalogue,catalogue=[],sourceIndex=[],tab='shared',page=0,pageSize=20,loading=true,view='artists';
+ var state={query:'',artist:'',collection:'all',genre:'',era:'',decade:'',letter:'',sort:'title',other:false};
+ function title(text){return text===text.toLocaleLowerCase()?text.replace(/\b[a-z]/g,function(c){return c.toUpperCase();}):text;}
  function personal(){return window.ScrollPlayer.saved().map(function(r){return {id:r.id,title:r.name,artist:r.artist||'',artists:[r.artist||''],genre:r.genre||'Not listed',era:r.era||'',decade:r.decade||'Not listed',playedAt:r.playedAt||0,record:r,source:r.source||(String(r.id).startsWith('lib_')?'shared':'upload')};});}
- function options(id,values,label){var el=$(id),keep=el.value;el.replaceChildren();var all=document.createElement('option');all.value='';all.textContent=label;el.appendChild(all);values.forEach(function(value){var op=document.createElement('option');op.value=value;op.textContent=value;el.appendChild(op);});if(values.includes(keep))el.value=keep;}
- function refreshFacets(){var rows=tab==='shared'?catalogue:personal().filter(function(r){return tab==='recent'?r.playedAt>0:r.source==='upload';}),f=model.facets(rows);options('filterArtist',f.artists,'All artists');options('filterGenre',f.genres,'All genres');options('filterEra',f.eras,'All periods');options('filterDecade',f.decades,'All decades');}
- function render(){
-  if(!window.ScrollPlayer)return;
-  var rows=tab==='shared'?catalogue:personal().filter(function(r){return tab==='recent'?r.playedAt>0:r.source==='upload';});
-  if(tab==='recent')rows=rows.sort(function(a,b){return b.playedAt-a.playedAt;}).slice(0,10);
-  var found=model.select(rows,selected());if(tab==='recent')found.sort(function(a,b){return b.playedAt-a.playedAt;});
-  var result=model.page(found,page,pageSize);page=result.index;
-  $('libraryCount').textContent=loading&&tab==='shared'?'Loading the library…':tab==='recent'?found.length+' of your 10 most recently played songs':found.length.toLocaleString()+(found.length===1?' song':' songs');
-  $('libraryResults').replaceChildren();
-  result.rows.forEach(function(row){
-   var li=document.createElement('li');li.className='song-card';var info=document.createElement('div'),title=document.createElement('h3');title.className='song-title';title.textContent=displayTitle(row.title);var artist=document.createElement('p');artist.className='song-meta';artist.textContent=row.artist||'Your upload';info.append(title,artist);
-   var tags=document.createElement('div');tags.className='song-tags';[row.genre,row.era,row.decade].filter(function(x){return x&&x!=='Not listed';}).forEach(function(value){var badge=document.createElement('span');badge.textContent=value;tags.appendChild(badge);});info.appendChild(tags);
-   var actions=document.createElement('div');actions.className='song-actions';var open=document.createElement('button');open.type='button';open.textContent='Open';open.setAttribute('aria-label','Open '+row.title);open.addEventListener('click',async function(){open.disabled=true;open.textContent='Loading…';try{if(row.record){await window.ScrollPlayer.openSaved(row.record);$('playerStage').scrollIntoView({behavior:'smooth',block:'start'});}else await window.ScrollPlayer.openShared(row);}catch(e){$('libraryCount').textContent=e.message;}finally{open.disabled=false;open.textContent='Open';}});actions.appendChild(open);
-   if(tab==='uploads'){var remove=document.createElement('button');remove.type='button';remove.className='quiet';remove.textContent='Delete';remove.setAttribute('aria-label','Delete '+row.title);remove.addEventListener('click',async function(){if(!remove.dataset.confirm){remove.dataset.confirm='1';remove.textContent='Confirm';setTimeout(function(){delete remove.dataset.confirm;remove.textContent='Delete';},4000);return;}try{await window.ScrollPlayer.remove(row.id);}catch(e){$('libraryCount').textContent=e.message;}});actions.appendChild(remove);}
-   li.append(info,actions);$('libraryResults').appendChild(li);
-  });
-  $('libraryEmpty').hidden=found.length>0||loading&&tab==='shared';
-  $('libraryEmpty').textContent=tab==='recent'?'Songs you play will appear here.':tab==='uploads'?'Your uploaded songs will appear here. Use “Upload a song” below.':'No songs match. Try another artist, title or filter.';
-  $('previousPage').disabled=page===0;$('nextPage').disabled=page>=result.pages-1;$('pageInfo').textContent='Page '+(page+1)+' of '+result.pages;$('librarySort').disabled=tab==='recent';
+ function rowsForTab(){if(tab==='shared')return catalogue;var rows=personal().filter(function(r){return tab==='recent'?r.playedAt>0:r.source==='upload';});return tab==='recent'?rows.sort(function(a,b){return b.playedAt-a.playedAt;}).slice(0,10):rows;}
+ function options(id,values,label){var el=$(id),keep=state[{filterArtist:'artist',filterGenre:'genre',filterEra:'era',filterDecade:'decade'}[id]]||'';el.replaceChildren();var all=document.createElement('option');all.value='';all.textContent=label;el.appendChild(all);values.forEach(function(value){var op=document.createElement('option');op.value=value;op.textContent=value;el.appendChild(op);});el.value=values.includes(keep)?keep:'';}
+ function sync(){var rows=rowsForTab();if(tab==='shared'&&!state.other&&state.collection!=='added')rows=rows.filter(model.piano);var f=model.facets(rows);options('filterArtist',f.artists,'All artists');options('filterGenre',f.genres,'All genres');options('filterEra',f.eras,'All periods');options('filterDecade',f.decades,'All decades');$('librarySearch').value=state.query;$('librarySort').value=state.sort;$('showOther').checked=state.other;}
+ function change(field,value){state[field]=value;page=0;sync();render();}
+ function clear(){Object.assign(state,{query:'',artist:'',collection:'all',genre:'',era:'',decade:'',letter:'',sort:'title',other:false});view=tab==='shared'?'artists':'songs';page=0;sync();render();}
+ function button(label,fn,cls){var b=document.createElement('button');b.type='button';b.textContent=label;if(cls)b.className=cls;b.addEventListener('click',fn);return b;}
+ function filters(){
+  $('activeFilters').replaceChildren();var names={artist:'Artist',genre:'Genre',era:'Period',decade:'Decade',letter:'A–Z',query:'Search',collection:'Collection'};
+  Object.keys(names).forEach(function(k){var v=state[k];if(!v||k==='collection'&&v==='all')return;var shown=k==='collection'?(v==='added'?'Added collection':'Classical collection'):v;var b=button(names[k]+': '+shown+' ×',function(){change(k,k==='collection'?'all':'');},'filter-chip');b.setAttribute('aria-label','Remove '+names[k].toLowerCase()+' filter: '+shown);$('activeFilters').appendChild(b);});
+  if(state.other)$('activeFilters').appendChild(button('Other instruments ×',function(){change('other',false);},'filter-chip'));
+  $('clearFilters').hidden=!$('activeFilters').children.length;
+  document.querySelectorAll('[data-collection]').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.collection===state.collection));});
+  document.querySelectorAll('[data-genre]').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.genre===state.genre));});
+  document.querySelectorAll('[data-browse-view]').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.browseView===view));});
  }
- document.querySelectorAll('[data-library-tab]').forEach(function(button){button.addEventListener('click',function(){tab=button.dataset.libraryTab;page=0;document.querySelectorAll('[data-library-tab]').forEach(function(b){b.setAttribute('aria-selected',String(b===button));});refreshFacets();render();});});
- ['librarySearch','filterArtist','filterGenre','filterEra','filterDecade','librarySort'].forEach(function(id){$(id).addEventListener(id==='librarySearch'?'input':'change',function(){page=0;render();});});
- $('clearFilters').addEventListener('click',function(){['librarySearch','filterArtist','filterGenre','filterEra','filterDecade'].forEach(function(id){$(id).value='';});page=0;render();});
+ async function open(row,b){if(window.ScrollPlayer.busy())return;b.disabled=true;b.textContent='Opening…';try{if(row.record){var shared=catalogue.find(function(m){return m.id===row.record.sharedId;});await window.ScrollPlayer.openSaved(Object.assign({},row.record,{sharedRecording:shared?.recordingFile}));$('playerStage').scrollIntoView({behavior:'smooth',block:'start'});}else await window.ScrollPlayer.openShared(row);}catch(e){$('libraryCount').textContent=e.message;}finally{b.disabled=false;b.textContent='Open';}}
+ function instrumentLabel(row){return row.instrument==='piano'?'Piano':row.instrument==='piano-part'?'Piano part only':(row.instruments||[]).join(', ')||'Other arrangement';}
+ function rating(row){return row.ratingCount>0?Number(row.rating).toFixed(1)+' / 5 · '+row.ratingCount+' ratings':'Unrated';}
+ function card(row){
+  var li=document.createElement('li');li.className='song-card';var info=document.createElement('div'),h=document.createElement('h3');h.className='song-title';h.textContent=title(row.title);var artist=document.createElement('p');artist.className='song-meta';artist.textContent=row.artist||'Your upload';info.append(h,artist);
+  if(!row.record){var meta=document.createElement('p');meta.className='version-summary';meta.textContent=instrumentLabel(row)+(row.ratingCount>0?' · '+rating(row):'')+(row.collections?.includes('added')?' · Added collection':'');info.appendChild(meta);}
+  var actions=document.createElement('div');actions.className='song-actions';var b=button('Open',function(){open(row,b);});b.setAttribute('aria-label','Open '+row.title+' by '+row.artist);actions.appendChild(b);
+  if(tab==='uploads'){var remove=button('Delete',async function(){if(!remove.dataset.confirm){remove.dataset.confirm='1';remove.textContent='Confirm';setTimeout(function(){delete remove.dataset.confirm;remove.textContent='Delete';},4000);return;}try{await window.ScrollPlayer.remove(row.id);}catch(e){$('libraryCount').textContent=e.message;}},'quiet');actions.appendChild(remove);}
+  li.append(info,actions);
+  if(row.versions?.length>1){var details=document.createElement('details');details.className='versions';var summary=document.createElement('summary');summary.textContent='Other versions ('+(row.versions.length-1)+')';details.appendChild(summary);row.versions.slice(1).forEach(function(v){var wrap=document.createElement('div'),text=document.createElement('p');text.textContent=(v.arrangement||v.title)+' · '+instrumentLabel(v)+' · '+rating(v);var choose=button('Open',function(){open(v,choose);});choose.setAttribute('aria-label','Open version '+(v.arrangement||v.title));wrap.append(text,choose);details.appendChild(wrap);});li.appendChild(details);}
+  return li;
+ }
+ function render(){
+  if(!window.ScrollPlayer)return;filters();var shared=tab==='shared',base=rowsForTab(),eligible=shared?base.filter(function(r){return model.piano(r)||state.other||state.collection==='added';}):base;
+  var found=model.select(eligible,state),songs=shared?model.group(found,state.sort):found;
+  if(tab==='recent')songs.sort(function(a,b){return b.playedAt-a.playedAt;});
+  var browsing=shared&&view==='artists'&&!state.artist&&!state.query,list=browsing?model.artists(found).filter(function(a){return !state.letter||a.letter===state.letter;}):songs;
+  var result=model.page(list,page,pageSize);page=result.index;
+  $('collectionChoices').hidden=!shared;$('genreChoices').hidden=!shared;$('browseView').hidden=!shared;$('moreFilters').hidden=tab==='recent';$('otherScoresOption').hidden=!shared;
+  $('artistAlphabet').hidden=!browsing;$('artistAlphabet').replaceChildren();
+  if(browsing){var letters=new Set(model.artists(model.select(eligible,Object.assign({},state,{letter:''}))).map(function(a){return a.letter;}));['All'].concat('ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split(''),['#']).forEach(function(l){var b=button(l,function(){change('letter',state.letter===l?'':l==='All'?'':l);});b.disabled=l!=='All'&&!letters.has(l);b.setAttribute('aria-pressed',String((l==='All'?'':l)===state.letter));$('artistAlphabet').appendChild(b);});}
+  $('backToArtists').hidden=!shared||!state.artist;
+  $('libraryResults').className=browsing?'artist-grid':'song-list';$('libraryResults').replaceChildren();
+  result.rows.forEach(function(row){if(!browsing){$('libraryResults').appendChild(card(row));return;}var li=document.createElement('li'),b=button('',function(){state.artist=state.artist===row.name?'':row.name;state.letter='';view='songs';page=0;sync();render();});var name=document.createElement('strong'),count=document.createElement('span');name.textContent=row.name;count.textContent=row.count+(row.count===1?' song':' songs');b.append(name,count);b.setAttribute('aria-label',row.name+', '+count.textContent);li.appendChild(b);$('libraryResults').appendChild(li);});
+  $('libraryCount').textContent=loading&&shared?'Loading songs…':browsing?list.length+' artists · '+songs.length+' songs':tab==='recent'?songs.length+' recently played songs':songs.length.toLocaleString()+(songs.length===1?' song':' songs');
+  $('libraryEmpty').hidden=!!list.length||loading&&shared;$('libraryEmpty').replaceChildren();
+  if(!list.length&&!loading){var message=tab==='uploads'?'Your uploads will appear here.':tab==='recent'?'The last ten songs you play will appear here.':'No songs match these selections.';var p=document.createElement('p');p.textContent=message;$('libraryEmpty').appendChild(p);if(shared){$('libraryEmpty').appendChild(button('Search the whole library',clear));var others=model.select(base,state).filter(function(r){return !model.piano(r);});if(others.length&&!state.other)$('libraryEmpty').appendChild(button('Show '+model.group(others).length+' matches for other instruments',function(){change('other',true);}));var missing=model.select(sourceIndex,{query:state.query,artist:state.artist});if(state.query&&missing.some(function(r){return !r.available;})){var note=document.createElement('p');note.textContent='Some source listings have no playable piano score in this collection.';$('libraryEmpty').appendChild(note);}}}
+  $('previousPage').disabled=page===0;$('nextPage').disabled=page>=result.pages-1;$('pageInfo').textContent='Page '+(page+1)+' of '+result.pages;$('librarySort').disabled=tab==='recent';$('pagination').hidden=result.pages<=1;
+ }
+ document.querySelectorAll('[data-library-tab]').forEach(function(b){b.addEventListener('click',function(){tab=b.dataset.libraryTab;document.querySelectorAll('[data-library-tab]').forEach(function(x){x.setAttribute('aria-selected',String(x===b));});clear();});});
+ document.querySelectorAll('[data-collection]').forEach(function(b){b.addEventListener('click',function(){state.artist='';state.query='';state.letter='';state.genre='';state.era='';state.decade='';state.other=false;view='artists';change('collection',state.collection===b.dataset.collection?'all':b.dataset.collection);});});
+ document.querySelectorAll('[data-genre]').forEach(function(b){b.addEventListener('click',function(){state.artist='';state.letter='';state.query='';state.collection='all';state.era='';state.decade='';view='artists';change('genre',state.genre===b.dataset.genre?'':b.dataset.genre);});});
+ document.querySelectorAll('[data-browse-view]').forEach(function(b){b.addEventListener('click',function(){view=b.dataset.browseView;state.artist='';state.letter='';if(view==='artists')state.query='';page=0;sync();render();});});
+ $('librarySearch').addEventListener('input',function(){var q=this.value;Object.assign(state,{query:q,artist:'',collection:'all',genre:'',era:'',decade:'',letter:'',other:false});view=q?'songs':'artists';page=0;sync();render();});
+ [['filterArtist','artist'],['filterGenre','genre'],['filterEra','era'],['filterDecade','decade'],['librarySort','sort']].forEach(function(pair){$(pair[0]).addEventListener('change',function(){if(pair[1]==='artist')state.letter='';change(pair[1],this.value);});});
+ $('showOther').addEventListener('change',function(){change('other',this.checked);});$('clearFilters').addEventListener('click',clear);$('backToArtists').addEventListener('click',function(){state.artist='';state.query='';state.letter='';view='artists';page=0;sync();render();});
  $('previousPage').addEventListener('click',function(){page--;render();$('library').scrollIntoView({behavior:'smooth',block:'start'});});$('nextPage').addEventListener('click',function(){page++;render();$('library').scrollIntoView({behavior:'smooth',block:'start'});});
- window.addEventListener('scroll:library-change',function(){refreshFacets();render();});
- fetch('catalogue.json').then(function(r){if(!r.ok)throw new Error('Library unavailable');return r.json();}).then(function(rows){catalogue=rows;loading=false;refreshFacets();render();}).catch(function(){loading=false;$('libraryCount').textContent='The library could not load. Check your connection and reopen the app.';});
- window.ScrollPlayer.ready().then(function(){refreshFacets();render();});
+ window.addEventListener('scroll:library-change',function(){sync();render();});
+ fetch('catalogue.json?v=20261128c').then(function(r){if(!r.ok)throw Error();return r.json();}).then(function(rows){catalogue=rows;loading=false;$('addedCount').textContent=model.group(rows.filter(function(r){return (r.collections||[]).includes('added');})).length+' songs';sync();render();}).catch(function(){loading=false;$('libraryCount').textContent='The library could not load. Check your connection and reopen the app.';});
+ fetch('source-index.json').then(function(r){return r.ok?r.json():[];}).then(function(rows){sourceIndex=rows;}).catch(function(){});
+ window.ScrollPlayer.ready().then(function(){sync();render();});
 })();

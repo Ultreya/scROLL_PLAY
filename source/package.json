@@ -3,10 +3,13 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node --test test-storage.cjs test-catalogue.cjs test-player.cjs test-cloud.cjs"
+    "test": "node --test test-storage.cjs test-catalogue.cjs test-player.cjs test-cloud.cjs",
+    "test:browser": "node test-browser.cjs"
   },
   "devDependencies": {
+    "@tonejs/midi": "2.0.28",
     "fake-indexeddb": "6.2.4",
-    "linkedom": "0.18.12"
+    "linkedom": "0.18.12",
+    "playwright-core": "1.56.1"
   }
 }

@@ -10,7 +10,7 @@
   // ---------- state ----------
   var song = {name:'Choose a song',link:'',notes:[],dur:0,empty:true};
   var lo = 48, hi = 83, keys = [];
-  var playing = false, pos = 0, speed = 1, startPos = 0, startCtx = 0, nextIdx = 0;
+  var playing = false, loadingSound=false, playAttempt=0, pos = 0, speed = 1, startPos = 0, startCtx = 0, nextIdx = 0;
   var ctx = null, master = null, origBuf = null, origSrc = null, voices = [];
   var raw = null; // { frames, onsets } kept so "Notes shown" can change without re-analysing
   var colors = {};
@@ -188,7 +188,7 @@
     hi = Math.min(108, Math.ceil((mx + 2) / 12) * 12 - 1);
     while (hi - lo < 23) { if (lo > 24) lo -= 12; else hi += 12; }
     if($('keyboardView').value==='all'){lo=21;hi=108;}
-    canvas.style.width=$('keyboardView').value==='all'?Math.max($('canvasViewport').clientWidth,936)+'px':'100%';
+    canvas.style.width=$('keyboardView').value==='all'?Math.max($('canvasViewport').clientWidth,936)+'px':$('keyboardView').value==='large'?Math.max($('canvasViewport').clientWidth,Math.ceil((hi-lo+1)*7/12)*25)+'px':'100%';
     layoutKeys();
   }
 
@@ -217,6 +217,7 @@
   }
   function resize() {
     if($('keyboardView').value==='all')canvas.style.width=Math.max($('canvasViewport').clientWidth,936)+'px';
+    if($('keyboardView').value==='large')canvas.style.width=Math.max($('canvasViewport').clientWidth,Math.ceil((hi-lo+1)*7/12)*25)+'px';
     var r = window.devicePixelRatio || 1;
     canvas.width = Math.round(canvas.clientWidth * r);
     canvas.height = Math.round(canvas.clientHeight * r);
@@ -315,10 +316,11 @@
   // Recorded instruments. Each set is a handful of recorded notes, stretched to cover the keys between.
   var SETS = {
     piano: { dir: 'piano', names: 'A0 C1 Ds1 Fs1 A1 C2 Ds2 Fs2 A2 C3 Ds3 Fs3 A3 C4 Ds4 Fs4 A4 C5 Ds5 Fs5 A5 C6 Ds6 Fs6 A6 C7 Ds7 Fs7 A7 C8'.split(' ') },
+    electric: { dir: 'electric-piano', names: 'A0 C1 Ds1 Fs1 A1 C2 Ds2 Fs2 A2 C3 Ds3 Fs3 A3 C4 Ds4 Fs4 A4 C5 Ds5 Fs5 A5 C6 Ds6 Fs6 A6 C7 Ds7 Fs7 A7 C8'.split(' ') },
     violin: { dir: 'violin', names: 'G3 A3 C4 E4 G4 A4 C5 E5 G5 A5 C6 E6 G6 A6 C7'.split(' ') },
     cello: { dir: 'cello', names: 'C2 E2 G2 A2 C3 E3 G3 A3 C4 E4 G4 A4 C5'.split(' ') }
   };
-  function setOf(prof) { return prof === 'bright' ? 'piano' : (SETS[prof] ? prof : null); }
+  function setOf(prof) { return prof === 'bright'||prof==='warm' ? 'piano' : (SETS[prof] ? prof : null); }
   function sampleMidi(name) {
     var m = /^([A-G]s?)(\d)$/.exec(name);
     return 12 * (+m[2] + 1) + { C: 0, Cs: 1, D: 2, Ds: 3, E: 4, F: 5, Fs: 6, G: 7, Gs: 8, A: 9, As: 10, B: 11 }[m[1]];
@@ -346,31 +348,29 @@
   function loadPiano() { loadSet('piano'); }
   function playWhenReady() {
     if(!song.notes.length)return;
+    var attempt=++playAttempt,songId=song.id;
     ensureCtx();
     var key = setOf($('sound').value);
     if (!key) { play(); return; }
     loadSet(key);
-    if (SETS[key].state === 2) { $('soundMsg').hidden = Object.keys(SETS[key].samples || {}).length > 0; play(); return; }
-    $('play').textContent = 'Loading…';
+    if (SETS[key].state === 2) { var ready=Object.keys(SETS[key].samples||{}).length>0;$('soundMsg').hidden=ready;if(ready){play();return;}SETS[key].state=0;SETS[key].raw=null;loadSet(key); }
+    loadingSound=true;syncUi();
     var t0 = Date.now();
     (function wait() {
-      if (playing) return;
+      if (playing||attempt!==playAttempt||song.id!==songId) return;
       if (SETS[key].state === 2 || Date.now() - t0 > 8000) {
         var none = !Object.keys(SETS[key].samples || {}).length;
         $('soundMsg').hidden = !none;
-        play();
+        loadingSound=false;if(!none)play();else syncUi();
       } else setTimeout(wait, 100);
     })();
   }
-  var brightBus = null;
+  var profileBuses = {}, room = null;
   function bus(prof) {
-    if (prof !== 'bright') return master;
-    if (!brightBus) {
-      brightBus = ctx.createBiquadFilter();
-      brightBus.type = 'highshelf'; brightBus.frequency.value = 2200; brightBus.gain.value = 10;
-      brightBus.connect(master);
-    }
-    return brightBus;
+    if(!['piano','bright','warm','electric'].includes(prof)||!ctx.createConvolver)return master;
+    if(profileBuses[prof])return profileBuses[prof];
+    if(!room){room=ctx.createConvolver();var len=Math.floor(ctx.sampleRate*1.35),impulse=ctx.createBuffer(2,len,ctx.sampleRate),seed=19;for(var ch=0;ch<2;ch++){var channel=impulse.getChannelData(ch);for(var i=0;i<len;i++){seed=(seed*1664525+1013904223)>>>0;channel[i]=(seed/2147483648-1)*Math.pow(1-i/len,3)*.32;}}room.buffer=impulse;room.connect(master);}
+    var eq=ctx.createBiquadFilter(),dry=ctx.createGain(),wet=ctx.createGain();eq.type=prof==='bright'?'highshelf':'lowpass';eq.frequency.value=prof==='warm'?2600:prof==='electric'?8500:prof==='bright'?2200:14500;eq.Q.value=.5;eq.gain.value=prof==='bright'?4:0;dry.gain.value=prof==='warm'?.96:.88;wet.gain.value=prof==='electric'?.035:prof==='warm'?.06:.12;eq.connect(dry);dry.connect(master);eq.connect(wet);wet.connect(room);profileBuses[prof]=eq;return eq;
   }
   // 80s synth: two detuned sawtooth waves through a filter that opens on each note
   function synthVoice(n, when) {
@@ -398,14 +398,14 @@
   function voice(n, when) {
     var prof = $('sound').value;
     if (prof === 'synth') { synthVoice(n, when); return; }
-    var key = setOf(prof) || 'piano', samples = (SETS[key] && SETS[key].samples) || {}, bowed = key !== 'piano';
+    var key = setOf(prof) || 'piano', samples = (SETS[key] && SETS[key].samples) || {}, bowed = key === 'violin'||key==='cello';
     var p = n.p + transpose, best = null, bd = 99, k;
     for (k in samples) { var dd = Math.abs(k - p); if (dd < bd) { bd = dd; best = +k; } }
     if (best !== null && (bowed || bd <= 4)) {
       var src = ctx.createBufferSource(), gs = ctx.createGain();
       src.buffer = samples[best]; src.playbackRate.value = Math.pow(2, (p - best) / 12);
-      var vel = (bowed ? 0.45 : 0.3) + (bowed ? 0.4 : 0.7) * Math.min(1, n.a || 0.6);
-      var hold = n.d / speed + (bowed ? 0.05 : 0.15), rel = bowed ? 0.25 : 0.5, att = bowed ? 0.03 : 0;
+      var vel = bowed?.45+.4*Math.min(1,n.a||.6):.12+.78*Math.pow(Math.min(1,n.a||.6),1.45);
+      var hold = n.d / speed + (bowed ? 0.05 : 0.08), rel = bowed ? 0.25 : prof==='electric'?.7:prof==='warm'?.65:.95, att = bowed ? 0.03 : 0.003;
       if (att) { gs.gain.setValueAtTime(0.0001, when); gs.gain.exponentialRampToValueAtTime(vel, when + att); }
       else gs.gain.setValueAtTime(vel, when);
       gs.gain.setValueAtTime(vel, when + Math.max(att, hold));
@@ -416,20 +416,8 @@
       if (voices.length > 400) voices.splice(0, 200);
       return;
     }
-    var f = 440 * Math.pow(2, (p - 69) / 12);
-    var o = ctx.createOscillator(), o2 = ctx.createOscillator(), gn = ctx.createGain();
-    o.type = 'triangle'; o.frequency.value = f;
-    o2.type = 'sine'; o2.frequency.value = f * 2;
-    var g2 = ctx.createGain(); g2.gain.value = 0.25;
-    var len = Math.min(n.d / speed + 0.25, 3), peak = 0.12 + 0.3 * Math.min(1, n.a || 0.6);
-    gn.gain.setValueAtTime(0.0001, when);
-    gn.gain.exponentialRampToValueAtTime(peak, when + 0.012);
-    gn.gain.exponentialRampToValueAtTime(peak * 0.35, when + Math.min(0.35, len * 0.5));
-    gn.gain.exponentialRampToValueAtTime(0.0001, when + len);
-    o.connect(gn); o2.connect(g2); g2.connect(gn); gn.connect(master);
-    o.start(when); o2.start(when); o.stop(when + len + 0.05); o2.stop(when + len + 0.05);
-    voices.push(o, o2);
-    if (voices.length > 400) voices.splice(0, 200);
+    // A missing recording must not silently turn a piano profile into an oscillator.
+    $('soundMsg').hidden=false;
   }
   function silence() {
     voices.forEach(function (v) { try { v.stop(); } catch (e) {} });
@@ -453,7 +441,7 @@
     playing = true; startOrig(); syncUi();
     requestAnimationFrame(tick);
   }
-  function stop() { playing = false; silence(); syncUi(); }
+  function stop() { playing = false;loadingSound=false;playAttempt++; silence(); syncUi(); }
   function restart() { if (playing) { silence(); play(); } }
   function tick() {
     if (!playing) return;
@@ -479,9 +467,9 @@
     $('seek').value = song.dur ? Math.round(pos / song.dur * 1000) : 0;
     $('time').textContent = fmt(pos) + ' / ' + fmt(song.dur);
   }
-  function syncUi() { $('play').textContent=playing?'Pause':'Play';$('play').disabled=!song.notes.length;$('seek').disabled=!song.notes.length;syncSeek(); }
-  $('play').addEventListener('click', function () { if (playing) stop(); else playWhenReady(); });
-  canvas.addEventListener('click', function () { if (playing) stop(); else playWhenReady(); });
+  function syncUi() { $('play').textContent=playing?'Pause':loadingSound?'Loading…':'Play';$('play').disabled=!song.notes.length;$('seek').disabled=!song.notes.length;syncSeek(); }
+  $('play').addEventListener('click', function () { if (playing||loadingSound) stop(); else playWhenReady(); });
+  canvas.addEventListener('click', function () { if (playing||loadingSound) stop(); else playWhenReady(); });
   $('seek').addEventListener('input', function () {
     pos = this.value / 1000 * song.dur;
     if (playing) restart(); else { draw(); syncSeek(); }
@@ -497,7 +485,7 @@
   $('sound').addEventListener('change', function () {
     var sk = setOf(this.value);
     if (sk) { prefetchSet(sk); if (ctx) loadSet(sk); }
-    if (playing) { pos = startPos + Math.max(0, ctx.currentTime - startCtx) * speed; restart(); }
+    if (playing||loadingSound) {if(playing)pos=startPos+Math.max(0,ctx.currentTime-startCtx)*speed;stop();playWhenReady();}
   });
   function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
   function press(id, fn) {
@@ -800,6 +788,7 @@
     setSong({id:x.id,name:x.name,link:cleanLink(x.link),split:x.o||0,score:!!x.sc,source:x.source,artist:x.artist,genre:x.genre,era:x.era,decade:x.decade,sharedId:x.sharedId,originalPath:x.originalPath,originalType:x.originalType,
       notes:x.n.map(function(a){return {s:a[0],d:a[1],p:a[2],a:a[3],h0:a[4]};})});
     if(x.originalPath&&library?.getFile){var active=library,owner=active.user?.()?.id,id=x.id;active.getFile(id).then(function(blob){ensureCtx();return blob.arrayBuffer();}).then(decode).then(function(buffer){if(library===active&&song.id===id&&active.user?.()?.id===owner){origBuf=buffer;$('sound').querySelector('[value="orig"]').disabled=false;}}).catch(function(){storeNote('The piano notes loaded, but the original recording could not be downloaded.',true);});}
+    else if(x.sharedRecording&&x.sharedRecording.startsWith('Songs_2/')){var recordingEpoch=libraryEpoch,recordingSong=x.id;fetch(x.sharedRecording,{credentials:'omit'}).then(function(r){if(!r.ok)throw Error();ensureCtx();return r.arrayBuffer();}).then(decode).then(function(buffer){if(recordingEpoch===libraryEpoch&&song.id===recordingSong){origBuf=buffer;$('sound').querySelector('[value="orig"]').disabled=false;}}).catch(function(){storeNote('The piano score loaded, but its recording could not load.',true);});}
   }
   function renderSongs(){window.dispatchEvent(new CustomEvent('scroll:library-change'));}
   async function markPlayed(id){
@@ -818,8 +807,8 @@
     openShared:async function(meta){
       await libraryReady;var epoch=libraryEpoch,data;
       if(meta.legacyChunk){var r=await fetch('lib/'+meta.legacyChunk);if(!r.ok)throw new Error('This song could not load. Check your connection.');var chunk=await r.json();data=unpack(meta.id,{name:meta.title,n:chunk[meta.legacyIndex]}).n;}
-      else{var r=await fetch(meta.file);if(!r.ok)throw new Error('This song could not load. Check your connection.');data=(await r.json()).n;}
-      if(epoch!==libraryEpoch)return;var rec={id:meta.id,name:meta.title,n:data,sc:1,source:'shared',artist:meta.artist,genre:meta.genre,era:meta.era,decade:meta.decade,sharedId:meta.id};
+      else{var r=await fetch(meta.file+'?v=20261128c');if(!r.ok)throw new Error('This song could not load. Check your connection.');data=(await r.json()).n;}
+      if(epoch!==libraryEpoch)return;var rec={id:meta.id,name:meta.title,n:data,sc:1,source:'shared',artist:meta.artist,genre:meta.genre,era:meta.era,decade:meta.decade,sharedId:meta.id,sharedRecording:meta.recordingFile};
       if(!SongLibrary.valid(rec))throw new Error('This score could not be read.');
       await openSaved(rec);await saveSong(song);$('playerStage').scrollIntoView({behavior:'smooth',block:'start'});
     }
